@@ -2,7 +2,9 @@ name: Внешняя проверка edpad-tests.ru
 
 # Проверка снаружи сервера: мониторинг на самом сервере молчит, если сервер недоступен целиком.
 # Репозиторий публичный: для публичных репозиториев минуты Actions бесплатны и не расходуют бюджет аккаунта.
-# GitHub запускает расписание с задержкой, на практике раз в 5–15 минут.
+# Расписание «*/5» GitHub выполняет как получится: 27.12.2026 — примерно раз в 6 часов. Пока это так, проверка
+# ловит только долгие сбои. Сервер следит, чтобы запуски вообще шли (monitor.sh, порог 12 часов).
+# Действия закреплены за хешами коммитов: тег можно перенести, а у workflow есть доступ к секретам.
 on:
   schedule:
     - cron: '*/5 * * * *'
@@ -21,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: state
           key: uptime-state-${{ github.run_id }}
@@ -35,7 +37,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: bash check.sh
 
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: always()
         with:
           path: state
